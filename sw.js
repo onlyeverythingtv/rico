@@ -1,8 +1,8 @@
 // RICO offline helper: keeps a copy of the app on the device so it opens with no connection.
 // When you upload a new version of RICO, change VERSION so devices fetch the update.
-const VERSION = 'rico-v1';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'fonts/SpaceMono-Regular.woff2',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-1024.png', 'icons/icon-maskable-512.png', 'icons/favicon-32.png'];
+const VERSION = 'rico-v2';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'SpaceMono-Regular.woff2',
+  'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-1024.png', 'icon-maskable-512.png', 'favicon-32.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -9,8 +9,8 @@ What's inside
 index.html            the app itself
 manifest.webmanifest  tells the iPad the app's name, colours and icon
 sw.js                 the offline helper that saves a copy on the device
-icons/                the RICO icon in every size the iPad needs
-fonts/                Space Mono, bundled so it works offline
+icon-*.png, favicon   the RICO icon in every size the iPad needs
+SpaceMono-Regular.woff2  the font, bundled so it works offline
 
 The iPad only lets a web app install for offline use if it's opened once
 from a proper https web address. GitHub Pages gives you one for free.
@@ -25,11 +25,10 @@ b) Click the + (top right) > New repository.
    - Choose Public (free accounts need this for GitHub Pages)
    - Click Create repository.
 c) On the new page, click "uploading an existing file".
-d) Open this RICO folder on your Mac, select EVERYTHING inside it
-   (index.html, manifest.webmanifest, sw.js, the icons folder and the
-   fonts folder) and drag it all onto the GitHub page.
-   Upload the contents, not the RICO folder itself.
-e) Click Commit changes.
+d) Click "choose your files", open this RICO folder, press Cmd+A to select
+   all 11 files, and click Open. (Or drag all the files onto the page.)
+e) Wait until every file is listed and finished uploading, then click the
+   green Commit changes button at the bottom.
 
 
 2. Switch on GitHub Pages
@@ -69,3 +68,11 @@ Updating RICO later
    (v3 next time, and so on), and commit. This tells devices to refresh.
 3. Open RICO on the iPad while online; it picks up the new version.
    (Close and reopen it once if you don't see the change straight away.)
+
+
+SAMPLES ON THE IPAD
+The iPad can't pick a whole folder, so bring sample folders in as zips:
+1. Get the zip onto the iPad (AirDrop, iCloud Drive, or Files).
+   To zip a folder on the iPad itself: long-press it in Files > Compress.
+2. In RICO, Samples > Import zip. The zip becomes a folder, with its subfolders kept.
+Files the iPad can't play are skipped, so you only see samples that work.
