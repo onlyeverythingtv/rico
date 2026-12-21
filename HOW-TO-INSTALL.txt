@@ -1,7 +1,7 @@
-RICO - offline iPad app
+RIKO - offline iPad app
 =======================
 
-This folder is RICO as a standalone web app. Once it's on your iPad it opens
+This folder is RIKO as a standalone web app. Once it's on your iPad it opens
 full screen from its own Home Screen icon and works with no internet at all.
 
 What's inside
@@ -9,7 +9,7 @@ What's inside
 index.html            the app itself
 manifest.webmanifest  tells the iPad the app's name, colours and icon
 sw.js                 the offline helper that saves a copy on the device
-icon-*.png, favicon   the RICO icon in every size the iPad needs
+icon-*.png, favicon   the RIKO icon in every size the iPad needs
 MartianMono-Latin.woff2, MartianMono-LatinExt.woff2  the font, bundled so it works offline
 
 The iPad only lets a web app install for offline use if it's opened once
@@ -25,7 +25,7 @@ b) Click the + (top right) > New repository.
    - Choose Public (free accounts need this for GitHub Pages)
    - Click Create repository.
 c) On the new page, click "uploading an existing file".
-d) Click "choose your files", open this RICO folder, press Cmd+A to select
+d) Click "choose your files", open this RIKO folder, press Cmd+A to select
    all 11 files, and click Open. (Or drag all the files onto the page.)
 e) Wait until every file is listed and finished uploading, then click the
    green Commit changes button at the bottom.
@@ -44,11 +44,11 @@ c) Wait a minute or two and refresh. Your address appears at the top:
 -----------------------
 a) On the iPad, open that address in Safari (while online).
 b) Tap Share > Add to Home Screen. Leave "Open as Web App" on, check the
-   name says RICO, and tap Add.
-c) Open RICO from the Home Screen once while still online, so it can save
+   name says RIKO, and tap Add.
+c) Open RIKO from the Home Screen once while still online, so it can save
    its offline copy.
 
-That's it. From now on it opens full screen with the RICO icon and works
+That's it. From now on it opens full screen with the RIKO icon and works
 with Wi-Fi off. On iPhone and iPad, turn off silent mode if you can't hear it.
 
 
@@ -57,16 +57,16 @@ Good to know
 - Your patterns, kits and samples are saved on the iPad itself, inside the
   app. They don't sync to other devices or to the version in Claude.
 - Keep copies of your own samples somewhere else as a backup.
-- The page is public: anyone with the link could open RICO, but they get
+- The page is public: anyone with the link could open RIKO, but they get
   their own empty copy. Nothing you save is ever uploaded.
 
 
-Updating RICO later
+Updating RIKO later
 -------------------
 1. On GitHub, upload the new index.html over the old one.
 2. Open sw.js on GitHub (pencil icon), change  rico-v1  to  rico-v2
    (v3 next time, and so on), and commit. This tells devices to refresh.
-3. Open RICO on the iPad while online; it picks up the new version.
+3. Open RIKO on the iPad while online; it picks up the new version.
    (Close and reopen it once if you don't see the change straight away.)
 
 
@@ -74,5 +74,5 @@ SAMPLES ON THE IPAD
 The iPad can't pick a whole folder, so bring sample folders in as zips:
 1. Get the zip onto the iPad (AirDrop, iCloud Drive, or Files).
    To zip a folder on the iPad itself: long-press it in Files > Compress.
-2. In RICO, Samples > Import zip. The zip becomes a folder, with its subfolders kept.
+2. In RIKO, Samples > Import zip. The zip becomes a folder, with its subfolders kept.
 Files the iPad can't play are skipped, so you only see samples that work.
