@@ -10,7 +10,7 @@ index.html            the app itself
 manifest.webmanifest  tells the iPad the app's name, colours and icon
 sw.js                 the offline helper that saves a copy on the device
 icon-*.png, favicon   the RICO icon in every size the iPad needs
-SpaceMono-Regular.woff2  the font, bundled so it works offline
+MartianMono-Latin.woff2, MartianMono-LatinExt.woff2  the font, bundled so it works offline
 
 The iPad only lets a web app install for offline use if it's opened once
 from a proper https web address. GitHub Pages gives you one for free.
