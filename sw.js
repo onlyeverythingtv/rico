@@ -1,6 +1,6 @@
 // RIKO offline helper: keeps a copy of the app on the device so it opens with no connection.
 // When you upload a new version of RIKO, change VERSION so devices fetch the update.
-const VERSION = 'rico-v117';
+const VERSION = 'rico-v171';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'MartianMono-Latin.woff2', 'MartianMono-LatinExt.woff2',
   'icon-180-v2.png', 'icon-192-v2.png', 'icon-512-v2.png', 'icon-1024-v2.png', 'icon-maskable-512-v2.png', 'favicon-32-v2.png', 'p6bank.js', 'guard.js'];
 
