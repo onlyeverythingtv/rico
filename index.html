@@ -544,7 +544,7 @@ body #pads{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}body #pads .pad
 .lcol{flex:0 0 270px;overflow-y:auto;overscroll-behavior:contain;padding:6px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line);scroll-snap-align:start;-webkit-overflow-scrolling:touch}
 .lcol.wide{flex:1 1 auto;min-width:100%}
 @media (max-width:640px){.lcol{flex-basis:calc(100% - 36px)}}
-.libnav{display:flex;gap:6px}#libCount{font-size:12px;color:var(--mute);margin-left:auto}
+.libnav{display:flex;gap:6px}#libCount{font-size:12px;color:var(--mute);margin-left:auto}#libTgt{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}#libTgt:empty{display:none}@media(max-width:600px){#libCount{display:none}#libTgt{margin-left:auto;max-width:24vw}#libTgt .tn,#libTgt .tu{display:none}}
 .lrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:46px;padding:4px 6px;border-radius:9px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;flex:none}
 .lrow:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .lrow.fold.open{background:var(--ink);color:var(--bg)}.lrow.fold.open .ic{border-color:var(--bg)}.lrow.fold.open small{color:inherit;opacity:.7}
@@ -573,7 +573,7 @@ body.lfold [data-lfold]{display:none!important}body.lfold .lib .seqhead{margin-b
 <section class="lib box">
   <div class="seqhead">
     <h2>Samples</h2>
-    <span id="libCount"></span>
+    <span id="libCount"></span><span id="libTgt" title="Where Use puts a sample: the drum you last picked, or the chop track that is open"></span>
     <button class="btn chip foldb" id="lfold" aria-expanded="true" aria-controls="libList">Finder <span aria-hidden="true">−</span></button>
   </div>
   <div class="row2 librows" data-lfold>
@@ -587,7 +587,7 @@ body.lfold [data-lfold]{display:none!important}body.lfold .lib .seqhead{margin-b
       <input type="search" id="libFind" placeholder="Search samples" aria-label="Search samples">
       <input type="checkbox" id="libTry" hidden>
       <button class="btn" id="libHold" aria-pressed="false" title="Hold to hear the highlighted sample on the selected track. Let go to go back.">Hold to preview</button>
-      <button class="btn" id="libUp" aria-label="Previous sample">↑ Prev</button><button class="btn" id="libDown" aria-label="Next sample">↓ Next</button>
+      <button class="btn" id="libUp" aria-label="Previous sample">↑ Prev</button><button class="btn" id="libDown" aria-label="Next sample">↓ Next</button><button class="btn" id="libStop" disabled aria-label="Stop the preview" title="Stop the preview. Tapping the playing sample again stops it too">Stop</button>
     </div>
   </div>
   <nav id="libCrumb" data-lfold aria-label="Folder"></nav>
@@ -1711,11 +1711,11 @@ grid.addEventListener('click',e=>{
  if(c&&S.inp.mode==='lvl')return;
  if(c){const v=+c.dataset.v,s=pg*16+ +c.dataset.s;if(s>=S.len)return;S.pat[v][s]=S.pat[v][s]?0:inpVal();if(S.inp.mode==='rat'&&S.pat[v][s]>=2){const r=S.inp.rsh|0;try{if(r)setLock(v,s,'rsh',r);else if(S.lock[v][s]&&(S.lock[v][s].rsh==5||S.lock[v][s].rsh==6))dropLock(v,s,'rsh')}catch(x){}}paint();return}
  const n=e.target.closest('.vn');
- if(n){const nv=+n.dataset.v;if(DVO&&S.sel===nv){dvShow(false);return}S.sel=nv;paint();voiceUI();dvShow(true);init();ac.resume().then(()=>trig(S.sel,ac.currentTime+.01,1)).catch(()=>{})}
+ if(n){const nv=+n.dataset.v;LSEL='d';if(DVO&&S.sel===nv){dvShow(false);libTgtUI();return}S.sel=nv;paint();voiceUI();dvShow(true);init();ac.resume().then(()=>trig(S.sel,ac.currentTime+.01,1)).catch(()=>{})}
 });
 
 /* ---------- voice panel ---------- */
-function voiceUI(){if(tryO&&tryO.v!==S.sel)tryRevert(true);
+function voiceUI(){try{libTgtUI()}catch(x){}if(tryO&&tryO.v!==S.sel)tryRevert(true);
  const v=S.sel,p=S.P[v];$('voice').style.setProperty('--c',V[v].c);$('vName').textContent=NM(v);$('vSound').value=S.slots[v].join('');
  $('vTune').value=p.tune;$('vDec').value=p.dec;$('vLvl').value=p.lvl;
  $('vTuneV').textContent=(p.tune>0?'+':'')+p.tune+' st';$('vDecV').textContent=p.dec.toFixed(2)+'×';$('vLvlV').textContent=Math.round(p.lvl*100)+'%';
@@ -2013,8 +2013,9 @@ $('patDel').onclick=()=>{const n=S.curPat;if(!n||!S.myPats[n])return;delete S.my
 $('unmute').onclick=()=>{S.P.forEach(p=>p.mute=false);S.solo.fill(false);paint();voiceUI()};
 const hist=[];
 const undoUI=()=>{$('undo').disabled=!hist.length};
-function snap(){hist.push(clone({tfx:S.tfx,lfo:S.lfo,lock:S.lock,pat:S.pat,notes:S.notes,slots:S.slots,P:S.P,fx:S.fx,kit:S.kit,bpm:S.bpm,len:S.len,spec:S.spec,mel:S.mel}));if(hist.length>30)hist.shift();undoUI()}
-$('undo').onclick=()=>{setTimeout(lfoUI);const o=hist.pop();if(!o)return;if(!o.lock)o.lock=S.lock;if(!o.tfx)o.tfx=S.tfx;if(!o.lfo)o.lfo=S.lfo;const sp=JSON.stringify(o.spec)!==JSON.stringify(S.spec);Object.assign(S,o);if(sp)for(const v in S.spec)zSchedule(+v,true);kitUI();transportUI();fxAll();undoUI()};
+function snap(){hist.push(clone({tfx:S.tfx,lfo:S.lfo,lock:S.lock,pat:S.pat,notes:S.notes,slots:S.slots,P:S.P,fx:S.fx,kit:S.kit,bpm:S.bpm,len:S.len,spec:S.spec,mel:S.mel,syn:S.syn}));if(hist.length>30)hist.shift();undoUI()}
+$('undo').onclick=()=>{setTimeout(lfoUI);const o=hist.pop();if(!o)return;if(!o.lock)o.lock=S.lock;if(!o.tfx)o.tfx=S.tfx;if(!o.lfo)o.lfo=S.lfo;if(!o.syn)o.syn=S.syn;const sp=JSON.stringify(o.spec)!==JSON.stringify(S.spec);Object.assign(S,o);if(sp)for(const v in S.spec)zSchedule(+v,true);kitUI();transportUI();fxAll();undoUI();
+ try{if(CH.k>=0){if(isChop(CH.k)){CH.cur=Math.min(CH.cur,S.syn[CH.k].snd.sl.length-1);CH.sel.clear();chopUI();chopWave()}else chopClose(true)}if(ROLL.k>=0){if(S.syn[ROLL.k])rollUI(true);else rollClose(true)}synLanes();soundOpts()}catch(x){}};
 $('vary').onclick=()=>{snap();const keep=S.evo.what,fx=JSON.stringify(S.fx),P=JSON.stringify(S.P),sl=JSON.stringify(S.slots),kit=S.kit,bpm=S.bpm,lk=JSON.stringify(S.lock),nt=JSON.stringify(S.notes);
  S.evo.what={morph:true,pat:true,notes:false,plk:false,kit:false,snd:false,trk:false,fx:false,bpm:false};if(!evoT)pickTarget();try{evolve()}finally{S.evo.what=keep}
  S.fx=JSON.parse(fx);S.P=JSON.parse(P);S.slots=JSON.parse(sl);S.kit=kit;S.bpm=bpm;S.lock=JSON.parse(lk);S.notes=JSON.parse(nt);kitUI();transportUI();fxAll();evoUI();const b=$('vary');b.setAttribute('aria-pressed','true');setTimeout(()=>b.setAttribute('aria-pressed','false'),180)};
@@ -2387,7 +2388,7 @@ function libRender(){
  const keep={};el.querySelectorAll('.lcol').forEach(c=>keep[c.dataset.col]=c.scrollTop);const sx=el.scrollLeft;
  const crumbs=[''].concat(libCF?libCF.split('/').map((_,j,a)=>a.slice(0,j+1).join('/')):[]);
  $('libCrumb').innerHTML=q?'<span>Search results</span>':crumbs.map((p,j)=>(j?'<span>/</span>':'')+`<button data-cd="${esc(p)}">${esc(j?p.split('/').pop():'All samples')}</button>`).join('');
- $('libCount').textContent=idx.length+' sample'+(idx.length==1?'':'s');
+ $('libCount').textContent=idx.length+' sample'+(idx.length==1?'':'s');libTgtUI();
  let html='';
  if(q){const hits=idx.filter(i=>FAM.s[i].toLowerCase().includes(q));
   html=`<div class="lcol wide" data-col="?">${hits.length?hits.slice(0,300).map(i=>fileRow(i,true,allF)).join('')+(hits.length>300?`<div class="lempty">${hits.length} matches. Showing the first 300, type more to narrow it down.</div>`:''):'<div class="lempty">No samples match.</div>'}</div>`}
@@ -2400,13 +2401,15 @@ function libRender(){
  el.scrollLeft=libScrollEnd?el.scrollWidth:sx;libScrollEnd=false;
  el.querySelectorAll('canvas[data-w]').forEach(cv=>{const m=SMETA[FAM.s[+cv.dataset.w]];if(m&&m.pk)drawWave(cv,m.pk);else if(waveIO)waveIO.observe(cv)});
 }
-function libTap(i){libCur=i;$('libList').querySelectorAll('.lrow.cur').forEach(x=>x.classList.remove('cur'));const r=$('libList').querySelector(`.lrow[data-s="${i}"]`);if(r){r.classList.add('cur');r.scrollIntoView({block:'nearest',inline:'nearest'})}
+function libTap(i){if(libPrev&&libPrev.i===i&&libCur===i&&!LHOLD){libPrevStop();return}libCur=i;$('libList').querySelectorAll('.lrow.cur').forEach(x=>x.classList.remove('cur'));const r=$('libList').querySelector(`.lrow[data-s="${i}"]`);if(r){r.classList.add('cur');r.scrollIntoView({block:'nearest',inline:'nearest'})}
  if($('libTry').checked||LHOLD)tryOn(i);if(!(LHOLD&&playing))libPreview(i)}
 function libStep(d){const col=libCur>=0&&$('libList').querySelector(`.lrow[data-s="${libCur}"]`)?.closest('.lcol')||[...$('libList').querySelectorAll('.lcol')].pop();if(!col)return;
  const ids=[...col.querySelectorAll('.lrow[data-s]')].map(r=>+r.dataset.s);if(!ids.length)return;let p=ids.indexOf(libCur);p=p<0?(d>0?0:ids.length-1):Math.max(0,Math.min(ids.length-1,p+d));libTap(ids[p])}
 async function libPreview(i){init();if(ac.state!=='running')ac.resume().catch(()=>{});
- if(libPrev){try{libPrev.stop()}catch(e){}libPrev=null}const tok=libPreview.tok=(libPreview.tok||0)+1;const buf=SMP[i].buf||await ensureBuf(i);if(!buf||tok!==libPreview.tok)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=.9;s.connect(g);g.connect(ac.destination);s.addEventListener('ended',()=>setTimeout(()=>{try{s.disconnect();g.disconnect()}catch(e){}},60));s.start();libPrev=s;
- const row=document.querySelector(`.lrow[data-s="${i}"]`);if(row){row.classList.add('play');s.onended=()=>row.classList.remove('play')}}
+ if(libPrev){try{libPrev.stop()}catch(e){}libPrev=null}const tok=libPreview.tok=(libPreview.tok||0)+1;const buf=SMP[i].buf||await ensureBuf(i);if(!buf||tok!==libPreview.tok)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=.9;s.connect(g);g.connect(ac.destination);s.addEventListener('ended',()=>setTimeout(()=>{try{s.disconnect();g.disconnect()}catch(e){}},60));s.g=g;s.i=i;s.start();libPrev=s;libStopUI();
+ const row=document.querySelector(`.lrow[data-s="${i}"]`);if(row)row.classList.add('play');s.onended=()=>{document.querySelectorAll(`.lrow.play[data-s="${i}"]`).forEach(x=>x.classList.remove('play'));if(libPrev===s){libPrev=null;libStopUI()}}}
+function libStopUI(){const b=$('libStop');if(b)b.disabled=!libPrev}
+function libPrevStop(){const s=libPrev;if(!s)return;libPreview.tok=(libPreview.tok||0)+1;libPrev=null;try{const t=ac.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(s.g.gain.value,t);s.g.gain.linearRampToValueAtTime(0,t+.03);s.stop(t+.04)}catch(e){try{s.stop()}catch(x){}}document.querySelectorAll('.lrow.play').forEach(x=>x.classList.remove('play'));libStopUI()}
 function tryOn(i){const v=S.sel;if(!tryO||tryO.v!==v){if(tryO)tryRevert(true);tryO={v,slot:S.slots[v].slice(),kit:S.kit,P:{tune:S.P[v].tune,dec:S.P[v].dec}}}
  S.slots[v]=['s',i];S.P[v].tune=0;S.P[v].dec=1;ensureBuf(i);kitUI();tryUI()}
 function tryRevert(quiet){if(!tryO)return;const {v,slot,kit,P}=tryO;S.slots[v]=slot;S.kit=kit;Object.assign(S.P[v],P);tryO=null;kitUI();tryUI();if(!quiet)libMsg('Back to the original sound.')}
@@ -2426,10 +2429,10 @@ $('libTry').addEventListener('change',e=>{if(!e.target.checked)tryRevert(true)})
 $('libList').addEventListener('pointerdown',e=>{if(e.target.closest('button,input,select,.ledit'))return;const r=e.target.closest('.lrow');if(!r)return;
  if(r.dataset.f!=null){libCF=r.dataset.f;libOpen=-1;libScrollEnd=true;libRender();return}
  const i=+r.dataset.s,col=r.closest('.lcol').dataset.col;if(col!=='?'&&col!==libCF){libCF=col;libRender()}libTap(i)});
-$('libList').addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();libStep(e.key=='ArrowDown'?1:-1)}else if(e.key=='ArrowLeft'&&libCF){e.preventDefault();libCF=dirN(libCF);libRender()}else if(e.key==' '&&libCur>=0){e.preventDefault();libPreview(libCur)}});
-$('libUp').onclick=()=>libStep(-1);$('libDown').onclick=()=>libStep(1);
+$('libList').addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();libStep(e.key=='ArrowDown'?1:-1)}else if(e.key=='ArrowLeft'&&libCF){e.preventDefault();libCF=dirN(libCF);libRender()}else if(e.key==' '&&libCur>=0){e.preventDefault();if(libPrev&&libPrev.i===libCur)libPrevStop();else libPreview(libCur)}else if(e.key=='Escape'&&libPrev){e.preventDefault();libPrevStop()}});
+$('libStop').onclick=()=>libPrevStop();$('libUp').onclick=()=>libStep(-1);$('libDown').onclick=()=>libStep(1);
 $('libList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.use!=null){const i=+d.use;if(tryO)tryO=null;await ensureBuf(i);S.slots[S.sel]=['s',i];S.P[S.sel].tune=0;S.P[S.sel].dec=1;S.kit='custom';kitUI();tryUI();libMsg('Put '+baseN(FAM.s[i])+' on drum '+(S.sel+1)+' ('+NM(S.sel)+').');return}
+ if(d.use!=null){const i=+d.use,T=useTgt();if(T.c!=null){if(tryO)tryO=null;await chopUseSample(i);try{chopSmpOpts()}catch(x){}libMsg('Put '+baseN(FAM.s[i])+' on '+$('cTitle').textContent+'.');return}if(tryO)tryO=null;await ensureBuf(i);S.slots[S.sel]=['s',i];S.P[S.sel].tune=0;S.P[S.sel].dec=1;S.kit='custom';kitUI();tryUI();libMsg('Put '+baseN(FAM.s[i])+' on drum '+(S.sel+1)+' ('+NM(S.sel)+').');return}
  if(d.fmore!=null){libFOpen=libFOpen===d.fmore?null:d.fmore;libOpen=-1;libRender();return}
  if(d.more!=null){const i=+d.more;libOpen=libOpen==i?-1:i;libFOpen=null;libRender();return}
  if(d.rns!=null){const i=+d.rns,inp=document.querySelector(`input[data-rn="${i}"]`),nv=inp.value.trim().replace(/\//g,'-').slice(0,60);if(!nv)return;const nk=(dirN(FAM.s[i])?dirN(FAM.s[i])+'/':'')+nv;await libRekey(i,nk);libOpen=-1;libRender();libMsg('Renamed to '+nv+'.');return}
@@ -3270,7 +3273,7 @@ function chopDetect(b,sens){const sr=b.sampleRate,d0=b.getChannelData(0),d1=b.nu
  const keep=[];pk.sort((a,b)=>b[1]-a[1]).forEach(([i])=>{if(keep.length<31&&keep.every(j=>Math.abs(j-i)>=gap))keep.push(i)});
  const L=d0.length,out=keep.map(i=>{let p=Math.max(0,i*H-H);for(let q=p;q>Math.max(0,p-Math.round(.004*sr));q--){if(d0[q]>=0!==d0[q-1]>=0){p=q;break}}return p/L}).filter(x=>x*b.duration>.03).sort((a,b)=>a-b);return[0,...out]}
 function chopRemap(k,f){const each=a=>{if(!Array.isArray(a))return a;return a.map(n=>{const m=f(n.n|0);return m==null?null:{...n,n:m}}).filter(Boolean)};S.mel[k]=each(S.mel[k])}
-function chopSet(sl){const k=CH.k,s=S.syn[k];if(!s)return;snap();const n=sl.length;s.snd.sl=sl;chopRemap(k,i=>Math.min(i,n-1));CH.cur=Math.min(CH.cur,n-1);chopUI()}
+function chopSet(sl){const k=CH.k,s=S.syn[k];if(!s)return;if(!CH.ns)snap();const n=sl.length;s.snd.sl=sl;chopRemap(k,i=>Math.min(i,n-1));CH.cur=Math.min(CH.cur,n-1);chopUI()}
 async function chopAuto(){const k=CH.k,s=S.syn[k],i=chopIdx(s);if(i<0)return;const b=await ensureBuf(i);if(!b)return;
  const [ra,rb]=chopR(s);if(s.snd.mode=='grid'){const n=s.snd.grid|0;chopSet(Array.from({length:n},(_,j)=>ra+j*(rb-ra)/n));chopMsg('Cut into '+n+' even chops.')}
  else{const sl=[ra,...chopDetect(b,s.snd.sens??.5).filter(p=>p>ra+.003&&p<rb-.003)];chopSet(sl);chopMsg('Found '+sl.length+' chop'+(sl.length>1?'s':'')+'. Move the Sensitivity slider and press Chop again for more or fewer.')}}
@@ -3281,9 +3284,11 @@ async function chopImport(f){if(!f)return;const k=CH.k;if(k<0)return;chopMsg('Im
  await libImport([{path:'Chops/'+f.name,file:f}]);const i=FAM.s.indexOf(key);if(i<0){chopMsg('That file couldn’t be opened as audio.');return}chopSmpOpts();await chopUseSample(i)}
 function chopSmpOpts(){const s=S.syn[CH.k],cur=chopIdx(s),L=FAM.s.map((n,i)=>[n,i]).filter(([n,i])=>SMP[i]&&!SMP[i].gone).sort((a,b)=>a[0].localeCompare(b[0]));
  $('cSmp').innerHTML=(cur<0?'<option value="">Pick a sample…</option>':'')+(L.length?L.map(([n,i])=>`<option value="${i}">${esc(n.includes('/')?n.split('/').slice(-2).join(' / '):n)}</option>`).join(''):'<option value="" disabled>No samples yet. Import one.</option>');if(cur>=0)$('cSmp').value=cur}
-function chopOpen(k){synFix();if(!isChop(k))return;dvShow(false);const was=CH.k;try{rollClose(true)}catch(x){}CH.k=k;if(was!==k){CH.sel.clear();CH.cur=0;CH.pk=null}const el=$('cEd');el.hidden=false;el.style.setProperty('--c',SYC[k]);chopUI();synLanes();
+function chopOpen(k){synFix();if(!isChop(k))return;dvShow(false);const was=CH.k;try{rollClose(true)}catch(x){}LSEL='c';CH.k=k;if(was!==k){CH.sel.clear();CH.cur=0;CH.pk=null}const el=$('cEd');el.hidden=false;el.style.setProperty('--c',SYC[k]);chopUI();libTgtUI();synLanes();
  if(was!==k)setTimeout(()=>el.scrollIntoView({block:'nearest',behavior:'smooth'}),30);const s=S.syn[k],i=chopIdx(s);if(i>=0&&!(SMP[i]&&SMP[i].buf))ensureBuf(i).then(()=>{if(CH.k===k)chopWave()})}
-function chopClose(quiet){if(CH.k<0)return;CH.k=-1;$('cEd').hidden=true;if(!quiet)synLanes()}
+function chopClose(quiet){if(CH.k<0)return;CH.k=-1;$('cEd').hidden=true;if(LSEL=='c')LSEL='d';libTgtUI();if(!quiet)synLanes()}
+var LSEL='d';const useTgt=()=>LSEL=='c'&&CH.k>=0&&isChop(CH.k)&&!$('cEd').hidden?{c:CH.k}:{v:S.sel};
+function libTgtUI(){const el=$('libTgt');if(!el||!S)return;const t=useTgt();el.innerHTML='<span class=tu>Use </span>→ '+(t.c!=null?esc($('cTitle').textContent||'Chops'):'Drum '+(t.v+1)+'<span class=tn> · '+esc(NM(t.v))+'</span>')}
 /* saved cuts live with the sample: pick a break again and its cuts come back */
 const CSV=(()=>{try{return JSON.parse(localStorage.getItem('rico-chops'))||{}}catch(e){return{}}})();const csvSave=()=>{try{localStorage.setItem('rico-chops',JSON.stringify(CSV))}catch(e){}};
 const csvKey=nm=>String(nm||'').split('/').pop().trim().toLowerCase();const csvFor=nm=>{if(!nm)return[];const k=csvKey(nm);if(!CSV[k]&&CSV[nm]){CSV[k]=CSV[nm];delete CSV[nm];csvSave()}return CSV[k]||[]};const csvData=sn=>{const o={};for(const x in sn)if(x!='t'&&x!='nm')o[x]=JSON.parse(JSON.stringify(sn[x]));return o};
@@ -3418,7 +3423,7 @@ function chopSync(){if(CH.k<0)return;synFix();if(CH.pb!==eBpm()){CH.pb=eBpm();S.
  $('cImp').onclick=()=>$('cFile').click();$('cFile').onchange=e=>{const f=e.target.files[0];e.target.value='';chopImport(f)};
  W.addEventListener('dragover',e=>{e.preventDefault();W.classList.add('over')});W.addEventListener('dragleave',()=>W.classList.remove('over'));
  W.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();W.classList.remove('over');const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)chopImport(f)});
- $('cMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||CH.k<0)return;S.syn[CH.k].snd.mode=b.dataset.m;chopUI()});
+ $('cMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||CH.k<0)return;const p=S.syn[CH.k].snd;if(p.mode===b.dataset.m)return;snap();p.mode=b.dataset.m;chopUI();if(p.mode!='man'&&chopIdx(S.syn[CH.k])>=0){CH.ns=1;Promise.resolve(chopAuto()).finally(()=>{CH.ns=0})}else if(p.mode=='man')chopMsg('Manual: your current cuts are kept. Tap the waveform to add cuts, or Clear cuts to start again.')});
  $('cSens').addEventListener('input',e=>{if(CH.k>=0)S.syn[CH.k].snd.sens=+e.target.value});$('cSens').addEventListener('change',()=>chopAuto());
  $('cGrid').onchange=e=>{if(CH.k<0)return;S.syn[CH.k].snd.grid=+e.target.value;chopAuto()};
  $('cPrev').onclick=()=>chopPrev();
